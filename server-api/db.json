@@ -1,0 +1,19 @@
+{
+  "contacts": [
+    {
+      "id": "3c87218b-12da-420b-bbcf-89dec37fda57",
+      "name": "Alice",
+      "email": "alice@gmail.com"
+    },
+    {
+      "id": "41c2900d-027d-4b59-8d55-3f385601f1c1",
+      "name": "John Doe",
+      "email": "johndoe@gmail.com"
+    },
+    {
+      "id": "df86d519-f52a-4c86-8674-7c547ff607aa",
+      "name": "Joan Nira",
+      "email": "nira@gmail.com"
+    }
+  ]
+}
