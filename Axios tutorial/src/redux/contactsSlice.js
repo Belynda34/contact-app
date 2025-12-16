@@ -1,53 +1,136 @@
-// src/redux/contactsSlice.js
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { fetchContacts, addContactAPI, updateContactAPI, deleteContactAPI } from "../api/contacts";
+import {
+  fetchContacts,
+  addContactAPI,
+  updateContactAPI,
+  deleteContactAPI,
+} from "../api/contacts";
 
-// Async actions
-export const getContacts = createAsyncThunk("contacts/getContacts", async () => {
-  const response = await fetchContacts();
-  return response.data;
-});
 
-export const addContact = createAsyncThunk("contacts/addContact", async (contact) => {
-  const response = await addContactAPI(contact);
-  return response.data;
-});
+// GET all contacts
+export const getContacts = createAsyncThunk(
+  "contacts/getContacts",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await fetchContacts();
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  }
+);
 
-export const updateContact = createAsyncThunk("contacts/updateContact", async (contact) => {
-  const response = await updateContactAPI(contact);
-  return response.data;
-});
+// ADD contact
+export const addContact = createAsyncThunk(
+  "contacts/addContact",
+  async (contact, { rejectWithValue }) => {
+    try {
+      const response = await addContactAPI(contact);
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  }
+);
 
-export const deleteContact = createAsyncThunk("contacts/deleteContact", async (id) => {
-  await deleteContactAPI(id);
-  return id;
-});
+// UPDATE contact
+export const updateContact = createAsyncThunk(
+  "contacts/updateContact",
+  async (contact, { rejectWithValue }) => {
+    try {
+      const response = await updateContactAPI(contact);
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  }
+);
 
-// Slice
+// DELETE contact
+export const deleteContact = createAsyncThunk(
+  "contacts/deleteContact",
+  async (id, { rejectWithValue }) => {
+    try {
+      await deleteContactAPI(id);
+      return id;
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  }
+);
+
 const contactsSlice = createSlice({
   name: "contacts",
   initialState: {
     list: [],
-    status: "idle",
+    status: "idle", // idle | loading | succeeded | failed
     error: null,
   },
   reducers: {},
   extraReducers: (builder) => {
     builder
+
+      /* ===== GET CONTACTS ===== */
+      .addCase(getContacts.pending, (state) => {
+        state.status = "loading";
+        state.error = null;
+      })
       .addCase(getContacts.fulfilled, (state, action) => {
+        state.status = "succeeded";
         state.list = action.payload;
       })
+      .addCase(getContacts.rejected, (state, action) => {
+        state.status = "failed";
+        state.error = action.payload || "Failed to fetch contacts";
+      })
+
+      /* ===== ADD CONTACT ===== */
+      .addCase(addContact.pending, (state) => {
+        state.status = "loading";
+      })
       .addCase(addContact.fulfilled, (state, action) => {
+        state.status = "succeeded";
         state.list.push(action.payload);
       })
+      .addCase(addContact.rejected, (state, action) => {
+        state.status = "failed";
+        state.error = action.payload || "Failed to add contact";
+      })
+
+      /* ===== UPDATE CONTACT ===== */
+      .addCase(updateContact.pending, (state) => {
+        state.status = "loading";
+      })
       .addCase(updateContact.fulfilled, (state, action) => {
-        const index = state.list.findIndex((c) => c.id === action.payload.id);
-        if (index !== -1) state.list[index] = action.payload;
+        state.status = "succeeded";
+        const index = state.list.findIndex(
+          (c) => c.id === action.payload.id
+        );
+        if (index !== -1) {
+          state.list[index] = action.payload;
+        }
+      })
+      .addCase(updateContact.rejected, (state, action) => {
+        state.status = "failed";
+        state.error = action.payload || "Failed to update contact";
+      })
+
+      /* ===== DELETE CONTACT ===== */
+      .addCase(deleteContact.pending, (state) => {
+        state.status = "loading";
       })
       .addCase(deleteContact.fulfilled, (state, action) => {
-        state.list = state.list.filter((c) => c.id !== action.payload);
+        state.status = "succeeded";
+        state.list = state.list.filter(
+          (c) => c.id !== action.payload
+        );
+      })
+      .addCase(deleteContact.rejected, (state, action) => {
+        state.status = "failed";
+        state.error = action.payload || "Failed to delete contact";
       });
   },
 });
 
 export default contactsSlice.reducer;
+
